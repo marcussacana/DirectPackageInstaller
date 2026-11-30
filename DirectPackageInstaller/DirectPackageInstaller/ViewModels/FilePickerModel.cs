@@ -10,6 +10,22 @@ namespace DirectPackageInstaller.ViewModels;
 
 public class FilePickerModel : DialogModel
 {
+    public FilePickerModel()
+    {
+        CurrentDirEntries.CollectionChanged += (_, _) => this.RaisePropertyChanged(nameof(FilteredEntries));
+    }
+
+    private string _SearchQuery = string.Empty;
+    public string SearchQuery
+    {
+        get => _SearchQuery;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _SearchQuery, value);
+            this.RaisePropertyChanged(nameof(FilteredEntries));
+        }
+    }
+
     private bool _Multiselect = false;
     public bool InMultiselect
     {
@@ -17,6 +33,17 @@ public class FilePickerModel : DialogModel
         set => this.RaiseAndSetIfChanged(ref _Multiselect, value);
     }
     public ObservableCollection<FileEntry> CurrentDirEntries { get; } = new ObservableCollection<FileEntry>();
+
+    public IEnumerable<FileEntry> FilteredEntries
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(SearchQuery))
+                return CurrentDirEntries;
+
+            return CurrentDirEntries.Where(entry => entry.Name.Contains(SearchQuery.Trim(), System.StringComparison.CurrentCultureIgnoreCase));
+        }
+    }
 
     public string[]? CurrentSubDirs
     {

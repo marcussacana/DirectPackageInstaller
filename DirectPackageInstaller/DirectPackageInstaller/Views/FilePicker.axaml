@@ -7,12 +7,13 @@
              xmlns:controls="clr-namespace:DirectPackageInstaller.Controls"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="400"
              x:Class="DirectPackageInstaller.Views.FilePicker"
-             Background="#171C2C">
+             Background="#0B1220" Foreground="#F4F7FF">
     <Design.DataContext>
         <viewModels:FilePickerModel/>
     </Design.DataContext>
     <Grid Classes="gridMain">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition/>
             <RowDefinition Height="Auto"/>
@@ -23,20 +24,22 @@
             <ColumnDefinition/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <Button Name="btnBack" Classes="btnBack">
-            <Image/>
-        </Button>
-        <Button Grid.Row="0" Grid.Column="1" Name="btnNext" Classes="btnNext">
-            <Image/>
-        </Button>
-        <Button Grid.Row="0" Grid.Column="3" Name="btnCancel" Classes="btnCancel">
-            <Image/>
-        </Button>
-		<AutoCompleteBox Name="tbFolder" Grid.Row="0" Grid.Column="2" Text="{Binding CurrentDir, Mode=TwoWay}" ItemsSource="{Binding CurrentSubDirs}"/>
-        <ScrollViewer Name="lbEntriesScroll" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Classes="lbEntriesScroll" AllowAutoHide="False">
-			<ItemsControl Name="lbEntries" ItemsSource="{Binding CurrentDirEntries}"/>
+        <Button Name="btnBack" Classes="btnBack" Content="‹"/>
+        <Button Grid.Column="1" Name="btnNext" Classes="btnNext" Content="›"/>
+        <AutoCompleteBox Name="tbFolder" Grid.Column="2" Text="{Binding CurrentDir, Mode=TwoWay}" ItemsSource="{Binding CurrentSubDirs}" Watermark="المجلد الحالي"/>
+        <Button Grid.Column="3" Name="btnCancel" Classes="btnCancel" Content="×"/>
+
+        <Border Grid.Row="1" Grid.ColumnSpan="4" Classes="searchCard">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <TextBlock Text="⌕" Classes="searchIcon"/>
+                <TextBox Grid.Column="1" Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Watermark="ابحث عن ملف أو مجلد في هذا المسار" Classes="searchBox"/>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Name="lbEntriesScroll" Grid.Row="2" Grid.ColumnSpan="4" Classes="lbEntriesScroll" AllowAutoHide="False">
+            <ItemsControl Name="lbEntries" ItemsSource="{Binding FilteredEntries}"/>
         </ScrollViewer>
-        <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Classes="btnOK" IsVisible="{Binding InMultiselect}" Click="Open_OnClick"/>
+        <Button Grid.Row="3" Grid.ColumnSpan="4" Classes="btnOK" IsVisible="{Binding InMultiselect}" Click="Open_OnClick" Content="استخدام الملفات المحددة"/>
     </Grid>
     <UserControl.DataTemplates>
         <DataTemplate DataType="others:FileEntry">
@@ -52,12 +55,63 @@
                         Classes.Pkg="{Binding IsPKG}"
                         Classes.Phone="{Binding IsPhone}"
                         Classes.SDCard="{Binding IsSDCard}"/>
-                    <Label Grid.Column="1" Content="{Binding Name}"/>
+                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" Classes="entryName" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
                 </Grid>
             </controls:HoldToToggleButton>
         </DataTemplate>
     </UserControl.DataTemplates>
     <UserControl.Styles>
+        <Style Selector="Border.searchCard">
+            <Setter Property="Background" Value="#141E31"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="Margin" Value="0,10,0,6"/>
+        </Style>
+        <Style Selector="TextBlock.searchIcon">
+            <Setter Property="FontSize" Value="25"/>
+            <Setter Property="Foreground" Value="#62B5FF"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBox.searchBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#F4F7FF"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector=".btnFileEntry:is(ToggleButton)">
+            <Setter Property="Background" Value="#111B2C"/>
+            <Setter Property="BorderBrush" Value="#23334D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="MinHeight" Value="60"/>
+        </Style>
+        <Style Selector="TextBlock.entryName">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Foreground" Value="#F4F7FF"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.btnBack, Button.btnNext, Button.btnCancel">
+            <Setter Property="Background" Value="#141E31"/>
+            <Setter Property="Foreground" Value="#DCE8FA"/>
+            <Setter Property="BorderBrush" Value="#263955"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="MinWidth" Value="44"/>
+        </Style>
+        <Style Selector="Button.btnOK">
+            <Setter Property="Background" Value="#2678FF"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
         <Style Selector="Button.btnBack">
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="Height" Value="40"/>
@@ -75,8 +129,9 @@
         </Style>
         <Style Selector="AutoCompleteBox">
             <Setter Property="VerticalAlignment" Value="Stretch"/>
-            <Setter Property="FontSize" Value="20"/>
-            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Margin" Value="8,0"/>
+            <Setter Property="MinHeight" Value="44"/>
         </Style>
         <Style Selector="Button.btnNext>Image">
             <Setter Property="Source">
@@ -103,7 +158,7 @@
         </Style>
         <Style Selector="ScrollViewer.lbEntriesScroll">
             <Setter Property="VerticalScrollBarVisibility" Value="Visible"/>
-            <Setter Property="Margin" Value="0,5,0,0"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
         </Style>
         <Style Selector="Grid.gridMain">
             <Setter Property="Margin" Value="5,5,5,5"></Setter>
