@@ -6,7 +6,7 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="DirectPackageInstaller.Views.MainView"
              Foreground="White"
-             Background="#171C2C">
+             Background="#0B1220">
   <Design.DataContext>
     <viewModels:MainViewModel />
   </Design.DataContext>
@@ -136,6 +136,30 @@
         <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Grid.Column="0" Name="Status"/>
     </Grid>
     <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#2678FF"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="#141E31"/>
+            <Setter Property="Foreground" Value="#F4F7FF"/>
+            <Setter Property="BorderBrush" Value="#263955"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="DataGrid">
+            <Setter Property="Background" Value="#111B2C"/>
+            <Setter Property="Foreground" Value="#EAF1FF"/>
+            <Setter Property="BorderBrush" Value="#23334D"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="RowBackground" Value="#111B2C"/>
+        </Style>
         <Style Selector="CheckBox">
             <Setter Property="Width" Value="20"/>
             <Setter Property="MinHeight" Value="42"/>
